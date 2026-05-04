@@ -24,6 +24,7 @@ var map = L.map('map').setView([41.8781, -87.6298], 10);
 
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 
+// RED marker icon
 var redIcon = new L.Icon({
   iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
   shadowUrl: 'https://unpkg.com/leaflet/dist/images/marker-shadow.png',
@@ -31,30 +32,98 @@ var redIcon = new L.Icon({
   iconAnchor: [12,41]
 });
 
+// ZIP fallback coordinates (Chicago area)
+const zipCenters = {
+  "60601":[41.8864,-87.6186],
+  "60602":[41.8837,-87.6289],
+  "60603":[41.8807,-87.6282],
+  "60604":[41.8789,-87.6291],
+  "60605":[41.8676,-87.6233],
+  "60606":[41.8825,-87.6376],
+  "60607":[41.8743,-87.6513],
+  "60608":[41.8496,-87.6696],
+  "60609":[41.8120,-87.6567],
+  "60610":[41.9046,-87.6354],
+  "60611":[41.8988,-87.6236],
+  "60612":[41.8801,-87.6877],
+  "60613":[41.9541,-87.6587],
+  "60614":[41.9227,-87.6533],
+  "60615":[41.8010,-87.6055],
+  "60616":[41.8450,-87.6315],
+  "60617":[41.7150,-87.5560],
+  "60618":[41.9464,-87.7037],
+  "60619":[41.7440,-87.6050],
+  "60620":[41.7400,-87.6500],
+  "60621":[41.7760,-87.6400],
+  "60622":[41.9020,-87.6800],
+  "60623":[41.8500,-87.7200],
+  "60624":[41.8800,-87.7200],
+  "60625":[41.9710,-87.7020],
+  "60626":[41.9950,-87.6600],
+  "60628":[41.6900,-87.6200],
+  "60629":[41.7800,-87.7100],
+  "60630":[41.9700,-87.7600],
+  "60631":[41.9950,-87.8100],
+  "60632":[41.8100,-87.7100],
+  "60633":[41.6500,-87.5500],
+  "60634":[41.9400,-87.8000],
+  "60636":[41.7700,-87.6700],
+  "60637":[41.7800,-87.6000],
+  "60638":[41.7800,-87.7700],
+  "60639":[41.9200,-87.7500],
+  "60640":[41.9700,-87.6600],
+  "60641":[41.9500,-87.7500],
+  "60642":[41.9000,-87.6600],
+  "60643":[41.7000,-87.6600],
+  "60644":[41.8800,-87.7500],
+  "60645":[41.9800,-87.7000],
+  "60646":[41.9900,-87.7600],
+  "60647":[41.9200,-87.7000],
+  "60649":[41.7600,-87.5700],
+  "60651":[41.9000,-87.7400],
+  "60652":[41.7400,-87.7100],
+  "60653":[41.8200,-87.6100],
+  "60654":[41.8900,-87.6300],
+  "60655":[41.7000,-87.7000],
+  "60656":[41.9700,-87.8200],
+  "60657":[41.9400,-87.6500],
+  "60659":[41.9900,-87.7000],
+  "60660":[41.9900,-87.6600],
+  "60661":[41.8800,-87.6400]
+};
+
+// Load JSON
 fetch('facilities (4).json')
 .then(res => res.json())
 .then(data => {
+
   data.forEach(f => {
-    if (!f.address) return;
 
-    fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(f.address)}`)
-    .then(r => r.json())
-    .then(loc => {
-      if (!loc.length) return;
+    let zip = f.zip;
+    let coords = zipCenters[zip];
 
-      L.marker([loc[0].lat, loc[0].lon], {icon:redIcon})
+    if (!coords) return;
+
+    // small offset so pins don't stack
+    let lat = coords[0] + (Math.random() - 0.5) * 0.01;
+    let lon = coords[1] + (Math.random() - 0.5) * 0.01;
+
+    L.marker([lat, lon], {icon:redIcon})
       .addTo(map)
       .bindPopup(`<b>${f.name}</b><br>${f.address}`);
-    });
   });
+
 });
 
-navigator.geolocation.getCurrentPosition(pos => {
-  L.circleMarker([pos.coords.latitude, pos.coords.longitude], {
-    radius: 10,
-    color: "green"
-  }).addTo(map).bindPopup("You are here");
-});
+// user location
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(pos => {
+    L.circleMarker([pos.coords.latitude, pos.coords.longitude], {
+      radius:10,
+      color:"green"
+    }).addTo(map).bindPopup("You are here");
+  });
+}
 </script>
 
 </body>
